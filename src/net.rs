@@ -2,12 +2,14 @@ use tokio::net::TcpStream;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use crate::protocol::Message;
 
-pub async fn send(stream: &mut TcpStream, msg: &Message) {
+pub async fn send(stream: &mut TcpStream, msg: &Message) -> std::io::Result<()> {
     let data = bincode::serialize(msg).unwrap();
     let len = data.len() as u32;
 
-    stream.write_u32(len).await.unwrap();
-    stream.write_all(&data).await.unwrap();
+    // اینجا اگر خطا رخ بده، به صورت Err برمی‌گرده
+    stream.write_u32(len).await?;
+    stream.write_all(&data).await?;
+    Ok(())
 }
 
 pub async fn recv(stream: &mut TcpStream) -> Option<Message> {
